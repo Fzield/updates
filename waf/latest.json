@@ -2,6 +2,20 @@
   "product": "fzield-waf",
   "releases": [
     {
+      "version": "1.1.0",
+      "date": "2026-12-03",
+      "security": true,
+      "breaking": false,
+      "summary": "Bulk uploads of the Nextcloud clients (multipart/related) are read part by part on a declared upload path, instead of being blocked.",
+      "notes": [
+        "On an upload path declared for POST (for Nextcloud: exact /remote.php/dav/bulk POST), a multipart/related body is read part by part: the headers of every part (file path, type, size, checksum) are inspected as parameters; the files, as in every upload, are not read as parameters. Before, the Core Rule Set read the body as a form and the contents of the files matched SQL injection, XSS and command injection rules by chance; bodies over the inspection limit were refused (413).",
+        "Bulk uploads over the inspection limit are held on disk until the decision, like multipart forms, up to FZIELD_MAX_UPLOAD_BODY.",
+        "Only bodies every parser reads the same way pass: a boundary as the only parameter, CRLF line endings, no preamble or epilogue, a Content-Length on every part equal to its content, unique header names, no Content-Disposition, transfer or content encoding in a part, no boundary inside a file. Anything else is refused.",
+        "Every request with two Content-Type headers, or with an RFC 2231 parameter in it (boundary*0=, boundary*=), is refused (400, \"Ambiguous Content-Type\"): the WAF took such a boundary while most application servers take the plain one, so the fields of a multipart form could escape inspection.",
+        "Events of such uploads carry the note \"Bulk upload read part by part\"."
+      ]
+    },
+    {
       "version": "1.0.2",
       "date": "2026-11-27",
       "security": false,
@@ -44,6 +58,6 @@
       ]
     }
   ],
-  "latest": "1.0.2",
-  "updated": "2026-11-27T15:56:30Z"
+  "latest": "1.1.0",
+  "updated": "2026-12-03T10:49:26Z"
 }
